@@ -128,12 +128,26 @@ app.get("/test-pdf", async (req, res) => {
 
 app.post("/generate-blueprint-pdf", async (req, res) => {
   try {
-    const data = await createPdf(req.body);
+    const userTrip = req.body?.trip || {};
+
+    // fallback defaults (your known working structure)
+    const defaults = testPayload.trip;
+
+    // merge user data over defaults
+    const mergedTrip = { ...defaults, ...userTrip };
+
+    const payload = {
+      trip: mergedTrip
+    };
+
+    const data = await createPdf(payload);
+
     res.json({
       ok: true,
       pdf_url: data.download_url || null,
       raw: data
     });
+
   } catch (error) {
     res.status(500).json({
       ok: false,
@@ -142,7 +156,6 @@ app.post("/generate-blueprint-pdf", async (req, res) => {
     });
   }
 });
-
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
   console.log(`Backcountry Blueprint API listening on port ${port}`);
